@@ -1,8 +1,8 @@
-@[Link(ldflags: "#{__DIR__}/../native/libclipper2.a")]
 {% if flag?(:darwin) %}
+  @[Link(ldflags: "#{__DIR__}/../native/libclipper2.a")]
   @[Link("c++")]
 {% else %}
-  @[Link("stdc++")]
+  @[Link(ldflags: "#{__DIR__}/../native/libclipper2.a -lstdc++")]
 {% end %}
 lib LibClipper
   fun version = Version : UInt8*
