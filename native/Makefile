@@ -4,12 +4,16 @@ ifeq ($(OS),Windows_NT)
 # Crystal on Windows links with MSVC's link.exe and the dynamic CRT, so build
 # with cl.exe (from a Developer Command Prompt or vcvars). Options use the
 # dash form so MSYS make does not rewrite them as paths.
-OBJECTS = $(SOURCES:.cpp=.obj)
+# triangulation_msvc.cpp compiles the vendored triangulation source in place
+# of the original; see the comment at its top.
+TRIANGULATION = vendor/src/clipper.triangulation.cpp
+OBJECTS = $(patsubst %.cpp,%.obj,$(filter-out $(TRIANGULATION),$(SOURCES)) triangulation_msvc.cpp)
 all: clipper2.lib
 clipper2.lib: $(OBJECTS)
 	lib -nologo -OUT:$@ $^
+triangulation_msvc.obj: $(TRIANGULATION)
 %.obj: %.cpp $(HEADERS)
-	cl -nologo -O2 -std:c++17 -EHsc -MD -Ivendor/include -c $< -Fo$@
+	cl -nologo -O2 -std:c++17 -EHsc -MD -I. -Ivendor/include -c $< -Fo$@
 clean:
 	rm -f $(OBJECTS) clipper2.lib
 else
