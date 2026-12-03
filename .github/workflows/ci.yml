@@ -28,3 +28,29 @@ jobs:
 
       - name: Run specs
         run: CRYSTAL_PATH="src:$(crystal env CRYSTAL_PATH)" crystal spec
+
+  windows:
+    # MSVC build of the vendored Clipper2 sources and Crystal's win32 target.
+    # make runs from Git Bash, whose sh runs the recipes.
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: 1.19.1
+
+      - uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install make
+        run: choco install make --no-progress -y
+
+      - name: Build native library
+        run: make -C native
+
+      - name: Run specs
+        run: CRYSTAL_PATH="src;$(crystal env CRYSTAL_PATH)" crystal spec
